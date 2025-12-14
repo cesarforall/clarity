@@ -6,6 +6,9 @@
 # dotenv files
 .env
 
+# Claude Code configuration
+.claude/
+
 # Clarity specific - Configuration files with secrets
 appsettings.Development.json
 appsettings.Local.json

@@ -1,4 +1,8 @@
-﻿namespace Clarity.UI;
+using Clarity.Core.Data;
+using Clarity.Core.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace Clarity.UI;
 
 public static class MauiProgram
 {
@@ -13,10 +17,23 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
-		// Register services here
-		// builder.Services.AddSingleton<IExampleService, ExampleService>();
-		// builder.Services.AddTransient<ExampleViewModel>();
+		// Configure SQLite database
+		var dbPath = Path.Combine(FileSystem.AppDataDirectory, "clarity.db");
+		builder.Services.AddDbContext<ClarityDbContext>(options =>
+			options.UseSqlite($"Data Source={dbPath}"));
 
-		return builder.Build();
+		// Register repositories
+		builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+
+		// Initialize database and seed data
+		var app = builder.Build();
+
+		using (var scope = app.Services.CreateScope())
+		{
+			var context = scope.ServiceProvider.GetRequiredService<ClarityDbContext>();
+			DataSeeder.SeedAsync(context).Wait();
+		}
+
+		return app;
 	}
 }
