@@ -15,6 +15,8 @@ public class ClarityDbContext : DbContext
     public DbSet<TaskTag> TaskTags { get; set; }
     public DbSet<PomodoroConfig> PomodoroConfigs { get; set; }
     public DbSet<TasksView> TasksViews { get; set; }
+    public DbSet<SyncState> SyncStates { get; set; }
+    public DbSet<SyncAttempt> SyncAttempts { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -108,6 +110,32 @@ public class ClarityDbContext : DbContext
             entity.HasIndex(e => e.ProjectId).HasDatabaseName("IX_tasksview_project");
             entity.HasIndex(e => e.LastModified).HasDatabaseName("IX_tasksview_lastmodified");
             entity.HasIndex(e => e.Status).HasDatabaseName("IX_tasksview_status");
+        });
+
+        // SyncState configuration
+        modelBuilder.Entity<SyncState>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.LastSyncStatus).IsRequired();
+        });
+
+        // SyncAttempt configuration
+        modelBuilder.Entity<SyncAttempt>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.EventId).IsRequired();
+            entity.Property(e => e.AttemptCount).IsRequired();
+            entity.Property(e => e.LastAttempt).IsRequired();
+
+            // Foreign key relationship
+            entity.HasOne(e => e.Event)
+                .WithMany()
+                .HasForeignKey(e => e.EventId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Index
+            entity.HasIndex(e => e.EventId).HasDatabaseName("IX_syncattempts_event");
+            entity.HasIndex(e => e.NextRetry).HasDatabaseName("IX_syncattempts_nextretry");
         });
     }
 }

@@ -23,4 +23,23 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    public static IServiceCollection AddSyncServices(
+        this IServiceCollection services,
+        string apiBaseUrl,
+        Func<Task<string?>> getTokenAsync)
+    {
+        // Register HttpClient with authentication handler
+        services.AddHttpClient<ISyncService, SyncService>(client =>
+        {
+            client.BaseAddress = new Uri(apiBaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        })
+        .AddHttpMessageHandler(() => new AuthenticatedHttpClientHandler(getTokenAsync))
+        .SetHandlerLifetime(TimeSpan.FromMinutes(5));
+
+        services.AddScoped<ISyncService, SyncService>();
+
+        return services;
+    }
 }
