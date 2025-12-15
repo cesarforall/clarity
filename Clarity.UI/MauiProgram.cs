@@ -29,6 +29,9 @@ public static class MauiProgram
 		// Register Event Sourcing services
 		builder.Services.AddEventSourcing();
 
+		// Register Business services
+		builder.Services.AddBusinessServices();
+
 		// Initialize database and seed data
 		var app = builder.Build();
 

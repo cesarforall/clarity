@@ -14,4 +14,13 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    public static IServiceCollection AddBusinessServices(this IServiceCollection services)
+    {
+        services.AddScoped<ITimerService, TimerService>();
+        services.AddScoped<IPomodoroService, PomodoroService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+
+        return services;
+    }
 }
