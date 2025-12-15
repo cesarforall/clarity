@@ -25,6 +25,13 @@
   <Applications>
     <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
       <uap:VisualElements />
+      <Extensions>
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="clarityapp">
+            <uap:DisplayName>Clarity Auth Callback</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+      </Extensions>
     </Application>
   </Applications>
 
