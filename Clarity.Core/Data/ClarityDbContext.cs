@@ -14,6 +14,7 @@ public class ClarityDbContext : DbContext
     public DbSet<Tag> Tags { get; set; }
     public DbSet<TaskTag> TaskTags { get; set; }
     public DbSet<PomodoroConfig> PomodoroConfigs { get; set; }
+    public DbSet<TasksView> TasksViews { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -86,6 +87,27 @@ public class ClarityDbContext : DbContext
             entity.Property(e => e.LongBreak).IsRequired();
             entity.Property(e => e.SessionsUntilLong).IsRequired();
             entity.Property(e => e.IsActive).IsRequired();
+        });
+
+        // TasksView configuration
+        modelBuilder.Entity<TasksView>(entity =>
+        {
+            entity.HasKey(e => e.TaskId);
+            entity.Property(e => e.TotalDuration).IsRequired();
+            entity.Property(e => e.LastModified).IsRequired();
+            entity.Property(e => e.Status).IsRequired();
+
+            // Configure TagIds as JSON
+            entity.Property(e => e.TagIds)
+                .HasConversion(
+                    v => string.Join(',', v),
+                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList())
+                .HasColumnType("TEXT");
+
+            // Indexes
+            entity.HasIndex(e => e.ProjectId).HasDatabaseName("IX_tasksview_project");
+            entity.HasIndex(e => e.LastModified).HasDatabaseName("IX_tasksview_lastmodified");
+            entity.HasIndex(e => e.Status).HasDatabaseName("IX_tasksview_status");
         });
     }
 }

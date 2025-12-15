@@ -1,5 +1,6 @@
 using Clarity.Core.Data;
 using Clarity.Core.Interfaces;
+using Clarity.Core.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clarity.UI;
@@ -24,6 +25,9 @@ public static class MauiProgram
 
 		// Register repositories
 		builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+
+		// Register Event Sourcing services
+		builder.Services.AddEventSourcing();
 
 		// Initialize database and seed data
 		var app = builder.Build();
