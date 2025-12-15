@@ -1,7 +1,10 @@
 using Clarity.Core.Data;
 using Clarity.Core.Interfaces;
 using Clarity.Core.Services;
+using Clarity.UI.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using System.Reflection;
 
 namespace Clarity.UI;
 
@@ -18,6 +21,17 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
+		// Load configuration from appsettings.Development.json
+		var assembly = Assembly.GetExecutingAssembly();
+		using var stream = assembly.GetManifestResourceStream("Clarity.UI.appsettings.Development.json");
+		if (stream != null)
+		{
+			var config = new ConfigurationBuilder()
+				.AddJsonStream(stream)
+				.Build();
+			builder.Configuration.AddConfiguration(config);
+		}
+
 		// Configure SQLite database
 		var dbPath = Path.Combine(FileSystem.AppDataDirectory, "clarity.db");
 		builder.Services.AddDbContext<ClarityDbContext>(options =>
@@ -31,6 +45,10 @@ public static class MauiProgram
 
 		// Register Business services
 		builder.Services.AddBusinessServices();
+
+		// Register Authentication services
+		builder.Services.AddSingleton<IAuthService, AuthService>();
+		builder.Services.AddSingleton<AuthGuard>();
 
 		// Initialize database and seed data
 		var app = builder.Build();

@@ -59,4 +59,8 @@
 	  <ProjectReference Include="..\Clarity.Core\Clarity.Core.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <EmbeddedResource Include="appsettings.Development.json" />
+	</ItemGroup>
+
 </Project>

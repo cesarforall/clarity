@@ -1,0 +1,158 @@
+using Auth0.OidcClient;
+using Clarity.Core.Interfaces;
+using Clarity.Core.Models;
+using IdentityModel.OidcClient;
+using Microsoft.Extensions.Configuration;
+
+namespace Clarity.UI.Services;
+
+public class AuthService : IAuthService
+{
+    private const string AccessTokenKey = "auth0_access_token";
+    private const string IdTokenKey = "auth0_id_token";
+    private const string RefreshTokenKey = "auth0_refresh_token";
+    private const string UserIdKey = "auth0_user_id";
+    private const string UserEmailKey = "auth0_user_email";
+    private const string UserNameKey = "auth0_user_name";
+    private const string UserPictureKey = "auth0_user_picture";
+
+    private readonly Auth0Client _auth0Client;
+    private readonly IConfiguration _configuration;
+
+    public AuthService(IConfiguration configuration)
+    {
+        _configuration = configuration;
+
+        var domain = _configuration["Auth0:Domain"];
+        var clientId = _configuration["Auth0:ClientId"];
+        var redirectUri = _configuration["Auth0:RedirectUri"];
+        var audience = _configuration["Auth0:Audience"];
+        var scope = _configuration["Auth0:Scope"];
+
+        if (string.IsNullOrEmpty(domain) || string.IsNullOrEmpty(clientId))
+        {
+            throw new InvalidOperationException("Auth0 configuration is missing. Please configure Auth0:Domain and Auth0:ClientId.");
+        }
+
+        var options = new Auth0ClientOptions
+        {
+            Domain = domain,
+            ClientId = clientId,
+            RedirectUri = redirectUri ?? "clarityapp://callback",
+            Scope = scope ?? "openid profile email offline_access"
+        };
+
+        if (!string.IsNullOrEmpty(audience))
+        {
+            options.Audience = audience;
+        }
+
+        _auth0Client = new Auth0Client(options);
+    }
+
+    public async Task<bool> LoginAsync()
+    {
+        try
+        {
+            var loginResult = await _auth0Client.LoginAsync();
+
+            if (loginResult.IsError)
+            {
+                return false;
+            }
+
+            await SecureStorage.SetAsync(AccessTokenKey, loginResult.AccessToken);
+            await SecureStorage.SetAsync(IdTokenKey, loginResult.IdentityToken);
+
+            if (!string.IsNullOrEmpty(loginResult.RefreshToken))
+            {
+                await SecureStorage.SetAsync(RefreshTokenKey, loginResult.RefreshToken);
+            }
+
+            var claims = loginResult.User.Claims;
+            var userId = claims.FirstOrDefault(c => c.Type == "sub")?.Value ?? string.Empty;
+            var email = claims.FirstOrDefault(c => c.Type == "email")?.Value ?? string.Empty;
+            var name = claims.FirstOrDefault(c => c.Type == "name")?.Value ?? string.Empty;
+            var picture = claims.FirstOrDefault(c => c.Type == "picture")?.Value;
+
+            await SecureStorage.SetAsync(UserIdKey, userId);
+            await SecureStorage.SetAsync(UserEmailKey, email);
+            await SecureStorage.SetAsync(UserNameKey, name);
+            if (!string.IsNullOrEmpty(picture))
+            {
+                await SecureStorage.SetAsync(UserPictureKey, picture);
+            }
+
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    public async Task LogoutAsync()
+    {
+        try
+        {
+            await _auth0Client.LogoutAsync();
+        }
+        catch
+        {
+        }
+
+        SecureStorage.Remove(AccessTokenKey);
+        SecureStorage.Remove(IdTokenKey);
+        SecureStorage.Remove(RefreshTokenKey);
+        SecureStorage.Remove(UserIdKey);
+        SecureStorage.Remove(UserEmailKey);
+        SecureStorage.Remove(UserNameKey);
+        SecureStorage.Remove(UserPictureKey);
+    }
+
+    public async Task<string?> GetTokenAsync()
+    {
+        try
+        {
+            return await SecureStorage.GetAsync(AccessTokenKey);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public async Task<bool> IsAuthenticatedAsync()
+    {
+        var token = await GetTokenAsync();
+        return !string.IsNullOrEmpty(token);
+    }
+
+    public async Task<UserInfo?> GetUserInfoAsync()
+    {
+        try
+        {
+            var userId = await SecureStorage.GetAsync(UserIdKey);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return null;
+            }
+
+            var email = await SecureStorage.GetAsync(UserEmailKey) ?? string.Empty;
+            var name = await SecureStorage.GetAsync(UserNameKey) ?? string.Empty;
+            var picture = await SecureStorage.GetAsync(UserPictureKey);
+
+            return new UserInfo
+            {
+                UserId = userId,
+                Email = email,
+                Name = name,
+                Picture = picture
+            };
+        }
+        catch
+        {
+            return null;
+        }
+    }
+}
