@@ -361,10 +361,27 @@ public partial class SettingsViewModel : ObservableObject
 
             await _categoryService.CreateTagAsync(tagName, "#808080");
             await LoadTagsAsync();
+
+            await Application.Current?.MainPage?.DisplayAlert(
+                "Success",
+                $"Tag '{tagName}' created successfully.",
+                "OK");
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Tag already exists
+            await Application.Current?.MainPage?.DisplayAlert(
+                "Error",
+                ex.Message,
+                "OK");
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error adding tag: {ex.Message}");
+            await Application.Current?.MainPage?.DisplayAlert(
+                "Error",
+                $"Failed to create tag: {ex.Message}",
+                "OK");
         }
     }
 

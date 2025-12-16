@@ -108,6 +108,21 @@ public class ProjectionService : IProjectionService
         taskView.ProjectId = payload.ProjectId;
         taskView.TagIds = payload.TagIds;
         taskView.LastModified = @event.Timestamp;
+
+        // Remove existing task-tag relationships
+        var existingTaskTags = _context.TaskTags.Where(tt => tt.TaskId == payload.TaskId);
+        _context.TaskTags.RemoveRange(existingTaskTags);
+
+        // Create new task-tag relationships
+        foreach (var tagId in payload.TagIds)
+        {
+            var taskTag = new TaskTag
+            {
+                TaskId = payload.TaskId,
+                TagId = tagId
+            };
+            await _context.TaskTags.AddAsync(taskTag);
+        }
     }
 
     private async Task ApplyTaskRecategorizedAsync(TimeTrackingEvent @event)
@@ -118,6 +133,21 @@ public class ProjectionService : IProjectionService
         taskView.ProjectId = payload.NewProjectId;
         taskView.TagIds = payload.NewTagIds;
         taskView.LastModified = @event.Timestamp;
+
+        // Remove existing task-tag relationships
+        var existingTaskTags = _context.TaskTags.Where(tt => tt.TaskId == payload.TaskId);
+        _context.TaskTags.RemoveRange(existingTaskTags);
+
+        // Create new task-tag relationships
+        foreach (var tagId in payload.NewTagIds)
+        {
+            var taskTag = new TaskTag
+            {
+                TaskId = payload.TaskId,
+                TagId = tagId
+            };
+            await _context.TaskTags.AddAsync(taskTag);
+        }
     }
 
     private async Task ApplyPomodoroCompletedAsync(TimeTrackingEvent @event)

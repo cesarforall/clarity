@@ -53,7 +53,7 @@
             <Label Text="Tags"/>
             <CollectionView ItemsSource="{Binding AvailableTags}"
                            SelectionMode="Multiple"
-                           SelectedItems="{Binding SelectedTags}"
+                           SelectionChanged="OnTagsSelectionChanged"
                            HeightRequest="100">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:Tag">
