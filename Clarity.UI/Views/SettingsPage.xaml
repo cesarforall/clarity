@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:Clarity.UI.ViewModels"
+             xmlns:models="clr-namespace:Clarity.Core.Models;assembly=Clarity.Core"
              x:Class="Clarity.UI.Views.SettingsPage"
              x:DataType="viewmodels:SettingsViewModel"
              Title="Settings">
@@ -57,7 +58,7 @@
                 <Label Text="Projects" FontSize="20" FontAttributes="Bold" />
                 <CollectionView ItemsSource="{Binding Projects}">
                     <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="models:Project">
                             <HorizontalStackLayout Spacing="10" Padding="5">
                                 <Label Text="{Binding Name}" VerticalOptions="Center" HorizontalOptions="StartAndExpand" />
                                 <Button Text="Edit"
@@ -78,7 +79,7 @@
                 <Label Text="Tags" FontSize="20" FontAttributes="Bold" />
                 <CollectionView ItemsSource="{Binding Tags}">
                     <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="models:Tag">
                             <HorizontalStackLayout Spacing="10" Padding="5">
                                 <BoxView Color="{Binding Color}" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
                                 <Label Text="{Binding Name}" VerticalOptions="Center" HorizontalOptions="StartAndExpand" />

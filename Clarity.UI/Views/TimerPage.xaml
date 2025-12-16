@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:Clarity.UI.ViewModels"
+             xmlns:models="clr-namespace:Clarity.Core.Models;assembly=Clarity.Core"
              x:Class="Clarity.UI.Views.TimerPage"
              x:DataType="viewmodels:TimerViewModel"
              Title="Timer">
@@ -55,9 +56,17 @@
                            SelectedItems="{Binding SelectedTags}"
                            HeightRequest="100">
                 <CollectionView.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="models:Tag">
                         <HorizontalStackLayout Padding="5">
-                            <Label Text="{Binding Name}"/>
+                            <Border Stroke="Transparent"
+                                    BackgroundColor="{Binding Color}"
+                                    StrokeShape="RoundRectangle 12"
+                                    Padding="2,0,2,0">
+                                    <Label  Text="{Binding Name}"
+                                            BackgroundColor="{Binding Color}"
+                                            Margin="5"
+                                            TextColor="White"/>
+                            </Border>
                     </HorizontalStackLayout>
                         </DataTemplate>
                 </CollectionView.ItemTemplate>
@@ -74,7 +83,7 @@
             <Label Text="Recent Tasks" Margin="0,20,0,10"/>
             <CollectionView ItemsSource="{Binding RecentTasks}">
                 <CollectionView.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="models:TaskSummary">
                         <VerticalStackLayout Padding="10">
                             <Label Text="{Binding Description}" FontAttributes="Bold"/>
                             <HorizontalStackLayout>
