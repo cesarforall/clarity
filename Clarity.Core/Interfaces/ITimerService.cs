@@ -5,7 +5,7 @@ namespace Clarity.Core.Interfaces;
 public interface ITimerService
 {
     Task<string> StartTimerAsync(string? projectId = null, List<string>? tagIds = null);
-    Task StopTimerAsync(string taskId, string? description = null);
+    Task StopTimerAsync(string taskId, string? description = null, string? projectId = null, List<string>? tagIds = null);
     Task<ActiveTimer?> GetActiveTimerAsync();
     Task PauseTimerAsync(string taskId);
     Task ResumeTimerAsync(string taskId);

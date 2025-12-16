@@ -51,7 +51,7 @@ public class TimerService : ITimerService
         return taskId;
     }
 
-    public async Task StopTimerAsync(string taskId, string? description = null)
+    public async Task StopTimerAsync(string taskId, string? description = null, string? projectId = null, List<string>? tagIds = null)
     {
         if (_activeTimer == null || _activeTimer.TaskId != taskId)
         {
@@ -68,13 +68,33 @@ public class TimerService : ITimerService
             {
                 TaskId = taskId,
                 EndTime = endTime,
-                Duration = duration
+                Duration = duration,
+                Description = description
             }
         };
 
         await _eventStore.SaveEventAsync(timerEvent);
         var persistedEvent = (await _eventStore.GetEventsByTypeAsync(nameof(TimerStoppedEvent))).Last();
         await _projectionService.ApplyEventAsync(persistedEvent);
+
+        // Create TaskCategorizedEvent if project or tags are provided
+        if (!string.IsNullOrEmpty(projectId) || (tagIds != null && tagIds.Count > 0))
+        {
+            var categorizedEvent = new TaskCategorizedEvent
+            {
+                DeviceId = Environment.MachineName,
+                Payload = new TaskCategorizedPayload
+                {
+                    TaskId = taskId,
+                    ProjectId = projectId ?? string.Empty,
+                    TagIds = tagIds ?? new List<string>()
+                }
+            };
+
+            await _eventStore.SaveEventAsync(categorizedEvent);
+            var persistedCategorizedEvent = (await _eventStore.GetEventsByTypeAsync(nameof(TaskCategorizedEvent))).Last();
+            await _projectionService.ApplyEventAsync(persistedCategorizedEvent);
+        }
 
         _activeTimer = null;
     }

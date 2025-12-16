@@ -97,6 +97,7 @@ public class ProjectionService : IProjectionService
         taskView.Status = Models.TaskStatus.Completed;
         taskView.TotalDuration += payload.Duration;
         taskView.LastModified = @event.Timestamp;
+        taskView.Description = payload.Description;
     }
 
     private async Task ApplyTaskCategorizedAsync(TimeTrackingEvent @event)

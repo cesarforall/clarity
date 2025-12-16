@@ -11,6 +11,7 @@ public class TasksView
     public TimeSpan TotalDuration { get; set; }
     public DateTime LastModified { get; set; }
     public TaskStatus Status { get; set; }
+    public string? Description { get; set; }
 }
 
 public enum TaskStatus

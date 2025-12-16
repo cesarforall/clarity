@@ -111,6 +111,64 @@ public class TimerServiceTests : IDisposable
         Assert.Contains(events, e => e.EventType == "TimerStoppedEvent");
     }
 
+    [Fact]
+    public async Task StopTimerAsync_WithDescription_ShouldPersistDescription()
+    {
+        var taskId = await _timerService.StartTimerAsync();
+        await Task.Delay(100);
+
+        await _timerService.StopTimerAsync(taskId, "Test task description");
+
+        var taskView = await _projectionService.GetTaskViewAsync(taskId);
+        Assert.NotNull(taskView);
+        Assert.Equal("Test task description", taskView.Description);
+    }
+
+    [Fact]
+    public async Task StopTimerAsync_WithProjectAndTags_ShouldCreateTaskCategorizedEvent()
+    {
+        var projectId = "project-1";
+        var tagIds = new List<string> { "tag-1", "tag-2" };
+
+        var taskId = await _timerService.StartTimerAsync();
+        await Task.Delay(100);
+
+        await _timerService.StopTimerAsync(taskId, "Categorized task", projectId, tagIds);
+
+        var allEvents = await _eventStore.GetEventsAsync();
+        var events = allEvents.ToList();
+
+        Assert.Contains(events, e => e.EventType == "TaskCategorizedEvent");
+
+        var taskView = await _projectionService.GetTaskViewAsync(taskId);
+        Assert.NotNull(taskView);
+        Assert.Equal(projectId, taskView.ProjectId);
+        Assert.Equal(2, taskView.TagIds.Count);
+        Assert.Contains("tag-1", taskView.TagIds);
+        Assert.Contains("tag-2", taskView.TagIds);
+    }
+
+    [Fact]
+    public async Task StopTimerAsync_WithAllData_ShouldPersistCompleteTask()
+    {
+        var projectId = "project-1";
+        var tagIds = new List<string> { "tag-1", "tag-2" };
+        var description = "Complete task with all data";
+
+        var taskId = await _timerService.StartTimerAsync(projectId, tagIds);
+        await Task.Delay(100);
+
+        await _timerService.StopTimerAsync(taskId, description, projectId, tagIds);
+
+        var taskView = await _projectionService.GetTaskViewAsync(taskId);
+        Assert.NotNull(taskView);
+        Assert.Equal(description, taskView.Description);
+        Assert.Equal(projectId, taskView.ProjectId);
+        Assert.Equal(2, taskView.TagIds.Count);
+        Assert.Equal(Clarity.Core.Models.TaskStatus.Completed, taskView.Status);
+        Assert.True(taskView.TotalDuration > TimeSpan.Zero);
+    }
+
     public void Dispose()
     {
         _context.Database.EnsureDeleted();

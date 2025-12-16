@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Clarity.Core\Clarity.Core.csproj" />
+    <ProjectReference Include="..\Clarity.UI\Clarity.UI.csproj" />
   </ItemGroup>
 
 </Project>

@@ -113,13 +113,20 @@ public partial class TimerViewModel : ObservableObject
 
             if (_currentTaskId != null)
             {
-                await _timerService.StopTimerAsync(_currentTaskId, Description);
+                var tagIds = SelectedTags.Select(t => t.TagId).ToList();
+                await _timerService.StopTimerAsync(
+                    _currentTaskId,
+                    Description,
+                    SelectedProject?.ProjectId,
+                    tagIds);
             }
 
             IsRunning = false;
             IsPaused = false;
             ElapsedTime = TimeSpan.Zero;
             Description = string.Empty;
+            SelectedProject = null;
+            SelectedTags.Clear();
             _currentTaskId = null;
 
             await UpdateSummariesAsync();
@@ -225,7 +232,7 @@ public partial class TimerViewModel : ObservableObject
                 .Select(t => new TaskSummary
                 {
                     TaskId = t.TaskId,
-                    Description = $"Task {t.TaskId.Substring(0, 8)}",
+                    Description = t.Description ?? $"Task {t.TaskId.Substring(0, 8)}",
                     Duration = t.TotalDuration,
                     ProjectName = t.ProjectId,
                     LastModified = t.LastModified
