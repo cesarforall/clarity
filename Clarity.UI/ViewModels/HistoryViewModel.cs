@@ -3,7 +3,11 @@ using CommunityToolkit.Mvvm.Input;
 using Clarity.Core.Data;
 using Clarity.Core.Interfaces;
 using Clarity.Core.Models;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
 using Microsoft.EntityFrameworkCore;
+using SkiaSharp;
 using System.Collections.ObjectModel;
 using System.Globalization;
 
@@ -36,6 +40,30 @@ public partial class HistoryViewModel : ObservableObject
 
     [ObservableProperty]
     private ObservableCollection<TaskGroup> _groupedTasks = new();
+
+    [ObservableProperty]
+    private bool _isListTabSelected = true;
+
+    [ObservableProperty]
+    private bool _isChartsTabSelected = false;
+
+    [ObservableProperty]
+    private ISeries[] _weeklyTrendSeries = Array.Empty<ISeries>();
+
+    [ObservableProperty]
+    private ISeries[] _projectDistributionSeries = Array.Empty<ISeries>();
+
+    [ObservableProperty]
+    private Axis[] _xAxes = Array.Empty<Axis>();
+
+    [ObservableProperty]
+    private Axis[] _yAxes = Array.Empty<Axis>();
+
+    [ObservableProperty]
+    private string _estimatedDuration = "Estimado: No disponible";
+
+    [ObservableProperty]
+    private string _estimatedConfidence = "Confianza: N/A";
 
     public List<string> RangeOptions { get; } = new()
     {
@@ -160,6 +188,12 @@ public partial class HistoryViewModel : ObservableObject
                 .ToList();
 
             GroupedTasks = new ObservableCollection<TaskGroup>(grouped);
+
+            // Reload chart data if charts tab is selected
+            if (IsChartsTabSelected)
+            {
+                await LoadChartDataAsync();
+            }
         }
         catch (Exception ex)
         {
@@ -355,6 +389,162 @@ public partial class HistoryViewModel : ObservableObject
         {
             System.Diagnostics.Debug.WriteLine($"Error getting task start time: {ex.Message}");
             return DateTime.MinValue;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ShowListTabAsync()
+    {
+        IsListTabSelected = true;
+        IsChartsTabSelected = false;
+    }
+
+    [RelayCommand]
+    private async Task ShowChartsTabAsync()
+    {
+        IsListTabSelected = false;
+        IsChartsTabSelected = true;
+        await LoadChartDataAsync();
+    }
+
+    private async Task LoadChartDataAsync()
+    {
+        try
+        {
+            var (startDate, endDate) = GetDateRange();
+
+            // Query tasks for the selected date range
+            var tasksQuery = _context.TasksViews
+                .Where(t => t.LastModified >= startDate && t.LastModified <= endDate);
+
+            // Apply filters if any
+            if (FilterProject != null)
+            {
+                tasksQuery = tasksQuery.Where(t => t.ProjectId == FilterProject.ProjectId);
+            }
+
+            if (FilterTags.Any())
+            {
+                var filterTagIds = FilterTags.Select(t => t.TagId).ToList();
+                tasksQuery = tasksQuery.Where(t => t.TagIds.Any(tagId => filterTagIds.Contains(tagId)));
+            }
+
+            var tasks = await tasksQuery.ToListAsync();
+
+            // Weekly Trend Chart
+            var weeklyData = tasks
+                .GroupBy(t => t.LastModified.Date)
+                .Select(g => new
+                {
+                    Date = g.Key,
+                    TotalHours = g.Sum(t => t.TotalDuration.TotalHours)
+                })
+                .OrderBy(x => x.Date)
+                .ToList();
+
+            var dates = weeklyData.Select(x => x.Date.ToString("dd/MM")).ToArray();
+            var weeklyHours = weeklyData.Select(x => x.TotalHours).ToArray();
+
+            WeeklyTrendSeries = new ISeries[]
+            {
+                new LineSeries<double>
+                {
+                    Values = weeklyHours,
+                    Name = "Horas trabajadas",
+                    Fill = null,
+                    GeometrySize = 10,
+                    Stroke = new SolidColorPaint(SKColors.Blue) { StrokeThickness = 3 }
+                }
+            };
+
+            XAxes = new Axis[]
+            {
+                new Axis
+                {
+                    Labels = dates,
+                    LabelsRotation = 45
+                }
+            };
+
+            YAxes = new Axis[]
+            {
+                new Axis
+                {
+                    Name = "Horas",
+                    NamePadding = new LiveChartsCore.Drawing.Padding(0, 15),
+                    LabelsPaint = new SolidColorPaint(SKColors.Gray)
+                }
+            };
+
+            // Project Distribution Chart
+            var projectData = new List<(string ProjectName, double Hours)>();
+
+            foreach (var task in tasks)
+            {
+                var project = await _projectRepository.GetByIdAsync(task.ProjectId);
+                var projectName = project?.Name ?? "Sin proyecto";
+                var taskHours = task.TotalDuration.TotalHours;
+
+                var existing = projectData.FirstOrDefault(x => x.ProjectName == projectName);
+                if (existing != default)
+                {
+                    projectData.Remove(existing);
+                    projectData.Add((projectName, existing.Hours + taskHours));
+                }
+                else
+                {
+                    projectData.Add((projectName, taskHours));
+                }
+            }
+
+            ProjectDistributionSeries = projectData.Select(x => new PieSeries<double>
+            {
+                Values = new[] { x.Hours },
+                Name = x.ProjectName
+            }).ToArray();
+
+            // Calculate prediction
+            await CalculatePredictionAsync(tasks);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error loading chart data: {ex.Message}");
+        }
+    }
+
+    private async Task CalculatePredictionAsync(List<TasksView> recentTasks)
+    {
+        try
+        {
+            if (!recentTasks.Any())
+            {
+                EstimatedDuration = "Estimado: No hay datos suficientes";
+                EstimatedConfidence = "Confianza: N/A";
+                return;
+            }
+
+            // Calculate average duration for similar tasks
+            var avgDuration = recentTasks.Average(t => t.TotalDuration.TotalMinutes);
+            var hours = (int)(avgDuration / 60);
+            var minutes = (int)(avgDuration % 60);
+
+            EstimatedDuration = $"Estimado: {hours}h {minutes}m";
+
+            // Simple confidence based on sample size
+            var confidence = recentTasks.Count switch
+            {
+                < 3 => "Baja",
+                < 10 => "Media",
+                _ => "Alta"
+            };
+
+            EstimatedConfidence = $"Confianza: {confidence} ({recentTasks.Count} tareas analizadas)";
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error calculating prediction: {ex.Message}");
+            EstimatedDuration = "Estimado: Error al calcular";
+            EstimatedConfidence = "Confianza: N/A";
         }
     }
 }

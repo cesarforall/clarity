@@ -3,11 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:Clarity.UI.ViewModels"
              xmlns:models="clr-namespace:Clarity.Core.Models;assembly=Clarity.Core"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
              x:Class="Clarity.UI.Views.HistoryPage"
              x:DataType="viewmodels:HistoryViewModel"
              Title="History">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
 
         <!-- Filters Section -->
         <VerticalStackLayout Grid.Row="0" Padding="20" Spacing="10">
@@ -54,64 +55,105 @@
 
         </VerticalStackLayout>
 
-        <!-- Tasks List Section -->
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="20,0">
-                <CollectionView ItemsSource="{Binding GroupedTasks}">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="models:TaskGroup">
-                            <VerticalStackLayout Spacing="5" Margin="0,10,0,0">
+        <!-- Tab Buttons -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="10" Padding="20,10">
+            <Button Text="Lista" Command="{Binding ShowListTabCommand}"/>
+            <Button Text="Gráficos" Command="{Binding ShowChartsTabCommand}"/>
+        </HorizontalStackLayout>
 
-                                <!-- Date Header -->
-                                <Label Text="{Binding Date}"
-                                       FontSize="18"
-                                       FontAttributes="Bold"
-                                       Margin="0,10,0,5"/>
+        <!-- Content Area -->
+        <Grid Grid.Row="2">
 
-                                <!-- Tasks in this date group -->
-                                <CollectionView ItemsSource="{Binding Tasks}">
-                                    <CollectionView.ItemTemplate>
-                                        <DataTemplate x:DataType="models:HistoryTaskItem">
-                                            <Border Stroke="LightGray"
-                                                    StrokeThickness="1"
-                                                    Padding="10"
-                                                    Margin="0,5">
-                                                <Grid ColumnDefinitions="*,Auto">
+            <!-- Lista Tab -->
+            <ScrollView IsVisible="{Binding IsListTabSelected}">
+                <VerticalStackLayout Padding="20,0">
+                    <CollectionView ItemsSource="{Binding GroupedTasks}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:TaskGroup">
+                                <VerticalStackLayout Spacing="5" Margin="0,10,0,0">
 
-                                                    <!-- Task Info -->
-                                                    <VerticalStackLayout Grid.Column="0" Spacing="5">
-                                                        <Label Text="{Binding Description}"
-                                                               FontAttributes="Bold"/>
-                                                        <Label Text="{Binding Duration, StringFormat='Duración: {0:hh\\:mm\\:ss}'}"/>
-                                                        <Label Text="{Binding ProjectName, StringFormat='Proyecto: {0}'}"
-                                                               IsVisible="{Binding ProjectName, Converter={StaticResource IsNotNullConverter}}"/>
-                                                        <Label Text="{Binding StartTime, StringFormat='Inicio: {0:HH:mm}'}"/>
+                                    <!-- Date Header -->
+                                    <Label Text="{Binding Date}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           Margin="0,10,0,5"/>
 
-                                                        <!-- Tags -->
-                                                        <HorizontalStackLayout Spacing="5">
-                                                            <Label Text="Tags:"/>
-                                                            <Label Text="{Binding TagNames}"/>
-                                                        </HorizontalStackLayout>
-                                                    </VerticalStackLayout>
+                                    <!-- Tasks in this date group -->
+                                    <CollectionView ItemsSource="{Binding Tasks}">
+                                        <CollectionView.ItemTemplate>
+                                            <DataTemplate x:DataType="models:HistoryTaskItem">
+                                                <Border Stroke="LightGray"
+                                                        StrokeThickness="1"
+                                                        Padding="10"
+                                                        Margin="0,5">
+                                                    <Grid ColumnDefinitions="*,Auto">
 
-                                                    <!-- Context Menu Button -->
-                                                    <Button Grid.Column="1"
-                                                            Text="..."
-                                                            VerticalOptions="Start"
-                                                            Clicked="OnContextMenuClicked"/>
+                                                        <!-- Task Info -->
+                                                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                                                            <Label Text="{Binding Description}"
+                                                                   FontAttributes="Bold"/>
+                                                            <Label Text="{Binding Duration, StringFormat='Duración: {0:hh\\:mm\\:ss}'}"/>
+                                                            <Label Text="{Binding ProjectName, StringFormat='Proyecto: {0}'}"
+                                                                   IsVisible="{Binding ProjectName, Converter={StaticResource IsNotNullConverter}}"/>
+                                                            <Label Text="{Binding StartTime, StringFormat='Inicio: {0:HH:mm}'}"/>
 
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </CollectionView.ItemTemplate>
-                                </CollectionView>
+                                                            <!-- Tags -->
+                                                            <HorizontalStackLayout Spacing="5">
+                                                                <Label Text="Tags:"/>
+                                                                <Label Text="{Binding TagNames}"/>
+                                                            </HorizontalStackLayout>
+                                                        </VerticalStackLayout>
 
-                            </VerticalStackLayout>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-            </VerticalStackLayout>
-        </ScrollView>
+                                                        <!-- Context Menu Button -->
+                                                        <Button Grid.Column="1"
+                                                                Text="..."
+                                                                VerticalOptions="Start"
+                                                                Clicked="OnContextMenuClicked"/>
+
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </CollectionView.ItemTemplate>
+                                    </CollectionView>
+
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- Gráficos Tab -->
+            <ScrollView IsVisible="{Binding IsChartsTabSelected}">
+                <VerticalStackLayout Padding="20" Spacing="20">
+
+                    <!-- Weekly Trend Chart -->
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Tendencia Semanal" FontSize="20" FontAttributes="Bold"/>
+                        <lvc:CartesianChart Series="{Binding WeeklyTrendSeries}"
+                                           XAxes="{Binding XAxes}"
+                                           YAxes="{Binding YAxes}"
+                                           HeightRequest="300"/>
+                    </VerticalStackLayout>
+
+                    <!-- Project Distribution Chart -->
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Distribución por Proyecto" FontSize="20" FontAttributes="Bold"/>
+                        <lvc:PieChart Series="{Binding ProjectDistributionSeries}"
+                                     HeightRequest="300"/>
+                    </VerticalStackLayout>
+
+                    <!-- Prediction Section -->
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Predicción Próxima Tarea" FontSize="20" FontAttributes="Bold"/>
+                        <Label Text="{Binding EstimatedDuration}"/>
+                        <Label Text="{Binding EstimatedConfidence}"/>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+
+        </Grid>
 
     </Grid>
 
