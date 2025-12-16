@@ -12,6 +12,11 @@
             Route="timer" />
 
         <ShellContent
+            Title="Historial"
+            ContentTemplate="{DataTemplate views:HistoryPage}"
+            Route="history" />
+
+        <ShellContent
             Title="Ajustes"
             ContentTemplate="{DataTemplate views:SettingsPage}"
             Route="settings" />

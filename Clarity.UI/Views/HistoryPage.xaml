@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Clarity.UI.ViewModels"
+             xmlns:models="clr-namespace:Clarity.Core.Models;assembly=Clarity.Core"
+             x:Class="Clarity.UI.Views.HistoryPage"
+             x:DataType="viewmodels:HistoryViewModel"
+             Title="History">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Filters Section -->
+        <VerticalStackLayout Grid.Row="0" Padding="20" Spacing="10">
+
+            <!-- Search -->
+            <Entry Text="{Binding SearchText}"
+                   Placeholder="Buscar..."
+                   ReturnCommand="{Binding SearchCommand}"/>
+
+            <!-- Project Filter -->
+            <Label Text="Proyecto"/>
+            <Picker ItemsSource="{Binding AllProjects}"
+                    SelectedItem="{Binding FilterProject}"
+                    ItemDisplayBinding="{Binding Name}"
+                    Title="Todos los proyectos"/>
+
+            <!-- Tags Filter -->
+            <Label Text="Tags"/>
+            <CollectionView ItemsSource="{Binding AllTags}"
+                           SelectionMode="Multiple"
+                           SelectedItems="{Binding FilterTags}"
+                           HeightRequest="80">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Tag">
+                        <HorizontalStackLayout Padding="5">
+                            <BoxView Color="{Binding Color}" WidthRequest="20" HeightRequest="20" VerticalOptions="Center"/>
+                            <Label Text="{Binding Name}" VerticalOptions="Center" Margin="5,0,0,0"/>
+                        </HorizontalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Range Filter -->
+            <Label Text="Rango"/>
+            <Picker ItemsSource="{Binding RangeOptions}"
+                    SelectedItem="{Binding FilterRange}"
+                    Title="Seleccionar rango"/>
+
+            <!-- Filter Buttons -->
+            <HorizontalStackLayout Spacing="10">
+                <Button Text="Aplicar Filtros" Command="{Binding ApplyFiltersCommand}"/>
+                <Button Text="Limpiar" Command="{Binding ClearFiltersCommand}"/>
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+
+        <!-- Tasks List Section -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,0">
+                <CollectionView ItemsSource="{Binding GroupedTasks}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:TaskGroup">
+                            <VerticalStackLayout Spacing="5" Margin="0,10,0,0">
+
+                                <!-- Date Header -->
+                                <Label Text="{Binding Date}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       Margin="0,10,0,5"/>
+
+                                <!-- Tasks in this date group -->
+                                <CollectionView ItemsSource="{Binding Tasks}">
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate x:DataType="models:HistoryTaskItem">
+                                            <Border Stroke="LightGray"
+                                                    StrokeThickness="1"
+                                                    Padding="10"
+                                                    Margin="0,5">
+                                                <Grid ColumnDefinitions="*,Auto">
+
+                                                    <!-- Task Info -->
+                                                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                                                        <Label Text="{Binding Description}"
+                                                               FontAttributes="Bold"/>
+                                                        <Label Text="{Binding Duration, StringFormat='Duración: {0:hh\\:mm\\:ss}'}"/>
+                                                        <Label Text="{Binding ProjectName, StringFormat='Proyecto: {0}'}"
+                                                               IsVisible="{Binding ProjectName, Converter={StaticResource IsNotNullConverter}}"/>
+                                                        <Label Text="{Binding StartTime, StringFormat='Inicio: {0:HH:mm}'}"/>
+
+                                                        <!-- Tags -->
+                                                        <HorizontalStackLayout Spacing="5">
+                                                            <Label Text="Tags:"/>
+                                                            <Label Text="{Binding TagNames}"/>
+                                                        </HorizontalStackLayout>
+                                                    </VerticalStackLayout>
+
+                                                    <!-- Context Menu Button -->
+                                                    <Button Grid.Column="1"
+                                                            Text="..."
+                                                            VerticalOptions="Start"
+                                                            Clicked="OnContextMenuClicked"/>
+
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+
+</ContentPage>

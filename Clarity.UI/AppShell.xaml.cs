@@ -9,6 +9,7 @@ public partial class AppShell : Shell
         InitializeComponent();
 
         Routing.RegisterRoute("timer", typeof(TimerPage));
+        Routing.RegisterRoute("history", typeof(HistoryPage));
         Routing.RegisterRoute("settings", typeof(SettingsPage));
     }
 }
