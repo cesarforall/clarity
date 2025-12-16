@@ -1,7 +1,6 @@
 using Auth0.OidcClient;
 using Clarity.Core.Interfaces;
 using Clarity.Core.Models;
-using IdentityModel.OidcClient;
 using Microsoft.Extensions.Configuration;
 
 namespace Clarity.UI.Services;
@@ -34,42 +33,44 @@ public class AuthService : IAuthService
             throw new InvalidOperationException("Auth0 configuration is missing. Please configure Auth0:Domain and Auth0:ClientId.");
         }
 
+        // Build scope with audience if provided
+        var fullScope = scope ?? "openid profile email offline_access";
+        if (!string.IsNullOrEmpty(audience))
+        {
+            fullScope = $"{fullScope} audience:{audience}";
+        }
+
         var options = new Auth0ClientOptions
         {
             Domain = domain,
             ClientId = clientId,
             RedirectUri = redirectUri ?? "clarityapp://callback",
-            Scope = scope ?? "openid profile email offline_access"
+            Scope = fullScope
         };
-
-        if (!string.IsNullOrEmpty(audience))
-        {
-            options.Audience = audience;
-        }
 
         _auth0Client = new Auth0Client(options);
     }
 
-    public async Task<bool> LoginAsync()
+    public async Task<LoginResult> LoginAsync()
     {
         try
         {
-            var loginResult = await _auth0Client.LoginAsync();
+            var auth0Result = await _auth0Client.LoginAsync();
 
-            if (loginResult.IsError)
+            if (auth0Result.IsError)
             {
-                return false;
+                return LoginResult.Failed(auth0Result.Error ?? "Login failed");
             }
 
-            await SecureStorage.SetAsync(AccessTokenKey, loginResult.AccessToken);
-            await SecureStorage.SetAsync(IdTokenKey, loginResult.IdentityToken);
+            await SecureStorage.SetAsync(AccessTokenKey, auth0Result.AccessToken);
+            await SecureStorage.SetAsync(IdTokenKey, auth0Result.IdentityToken);
 
-            if (!string.IsNullOrEmpty(loginResult.RefreshToken))
+            if (!string.IsNullOrEmpty(auth0Result.RefreshToken))
             {
-                await SecureStorage.SetAsync(RefreshTokenKey, loginResult.RefreshToken);
+                await SecureStorage.SetAsync(RefreshTokenKey, auth0Result.RefreshToken);
             }
 
-            var claims = loginResult.User.Claims;
+            var claims = auth0Result.User.Claims;
             var userId = claims.FirstOrDefault(c => c.Type == "sub")?.Value ?? string.Empty;
             var email = claims.FirstOrDefault(c => c.Type == "email")?.Value ?? string.Empty;
             var name = claims.FirstOrDefault(c => c.Type == "name")?.Value ?? string.Empty;
@@ -83,11 +84,11 @@ public class AuthService : IAuthService
                 await SecureStorage.SetAsync(UserPictureKey, picture);
             }
 
-            return true;
+            return LoginResult.Successful(auth0Result.AccessToken);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return false;
+            return LoginResult.Failed($"Login error: {ex.Message}");
         }
     }
 

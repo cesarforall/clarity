@@ -52,7 +52,7 @@
 	  <PackageReference Include="Auth0.OidcClient.MAUI" Version="1.4.0" />
 	  <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 	  <PackageReference Include="LiveChartsCore.SkiaSharpView.Maui" Version="2.0.0-rc6.1" />
-	  <PackageReference Include="Plugin.LocalNotification" Version="13.0.0" />
+	  <PackageReference Include="Plugin.LocalNotification" Version="12.0.2" />
 	</ItemGroup>
 
 	<ItemGroup>

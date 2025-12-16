@@ -3,6 +3,7 @@ using Clarity.Core.Interfaces;
 using Clarity.Core.Models;
 using Clarity.Core.Services;
 using Clarity.UI.Services;
+using Clarity.UI.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using System.Reflection;
@@ -54,6 +55,10 @@ public static class MauiProgram
 			apiBaseUrl: appConfig.Api.BaseUrl,
 			getTokenAsync: async () => await SecureStorage.GetAsync("jwt_token")
 		);
+
+		// Register Pages and ViewModels
+		builder.Services.AddTransient<MainPage>();
+		builder.Services.AddTransient<MainViewModel>();
 
 		// Initialize database and seed data
 		var app = builder.Build();
