@@ -58,15 +58,8 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:Tag">
                         <HorizontalStackLayout Padding="5">
-                            <Border Stroke="Transparent"
-                                    BackgroundColor="{Binding Color}"
-                                    StrokeShape="RoundRectangle 12"
-                                    Padding="2,0,2,0">
-                                    <Label  Text="{Binding Name}"
-                                            BackgroundColor="{Binding Color}"
-                                            Margin="5"
-                                            TextColor="White"/>
-                            </Border>
+							<BoxView Color="{Binding Color}" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+							<Label Text="{Binding Name}" VerticalOptions="Center" HorizontalOptions="StartAndExpand" />
                     </HorizontalStackLayout>
                         </DataTemplate>
                 </CollectionView.ItemTemplate>
