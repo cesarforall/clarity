@@ -1,4 +1,6 @@
-﻿namespace Clarity.UI;
+﻿using Clarity.UI.Views;
+
+namespace Clarity.UI;
 
 public partial class App : Application
 {
@@ -6,6 +8,6 @@ public partial class App : Application
 	{
 		InitializeComponent();
 
-		MainPage = serviceProvider.GetRequiredService<MainPage>();
+		MainPage = serviceProvider.GetRequiredService<TimerPage>();
 	}
 }

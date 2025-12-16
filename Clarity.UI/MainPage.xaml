@@ -1,41 +1,81 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Clarity.UI.MainPage">
-			 
+             xmlns:viewModels="clr-namespace:Clarity.UI.ViewModels"
+             x:Class="Clarity.UI.MainPage"
+             x:DataType="viewModels:MainViewModel"
+             Title="Clarity">
+
     <ScrollView>
-        <VerticalStackLayout 
-            Spacing="25" 
-            Padding="30,0" 
+        <VerticalStackLayout
+            Spacing="20"
+            Padding="30"
             VerticalOptions="Center">
 
-            <Image
-                Source="dotnet_bot.png"
-                SemanticProperties.Description="Cute dot net bot waving hi to you!"
-                HeightRequest="200"
-                HorizontalOptions="Center" />
-                
-            <Label 
-                Text="Hello, World!"
-                SemanticProperties.HeadingLevel="Level1"
+            <Label
+                Text="Clarity"
                 FontSize="32"
-                HorizontalOptions="Center" />
-            
-            <Label 
-                Text="Welcome to .NET Multi-platform App UI"
-                SemanticProperties.HeadingLevel="Level2"
-                SemanticProperties.Description="Welcome to dot net Multi platform App U I"
-                FontSize="18"
+                FontAttributes="Bold"
                 HorizontalOptions="Center" />
 
-            <Button 
-                x:Name="CounterBtn"
-                Text="Click me"
-                SemanticProperties.Hint="Counts the number of times you click"
-                Clicked="OnCounterClicked"
-                HorizontalOptions="Center" />
+            <Label
+                Text="Time Tracking with Focus"
+                FontSize="18"
+                HorizontalOptions="Center"
+                Margin="0,0,0,40" />
+
+            <!-- Auth Status -->
+            <Border
+                StrokeThickness="1"
+                Stroke="#E0E0E0"
+                Background="#F5F5F5"
+                Padding="20"
+                StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        Text="Authentication Status"
+                        FontSize="16"
+                        FontAttributes="Bold" />
+                    <Label
+                        Text="{Binding AuthStatusText}"
+                        FontSize="14" />
+                    <Label
+                        Text="{Binding UserEmail}"
+                        FontSize="12"
+                        IsVisible="{Binding IsAuthenticated}"
+                        TextColor="#512BD4" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Auth Buttons -->
+            <Button
+                Text="Login"
+                Command="{Binding LoginCommand}"
+                IsEnabled="{Binding IsLoading, Converter={StaticResource InvertedBoolConverter}}"
+                IsVisible="{Binding IsAuthenticated, Converter={StaticResource InvertedBoolConverter}}"
+                Margin="0,20,0,0" />
+
+            <Button
+                Text="Logout"
+                Command="{Binding LogoutCommand}"
+                IsEnabled="{Binding IsLoading, Converter={StaticResource InvertedBoolConverter}}"
+                IsVisible="{Binding IsAuthenticated}"
+                Margin="0,20,0,0" />
+
+            <!-- Test Button -->
+            <Button
+                Text="Test Timer"
+                Command="{Binding TestTimerCommand}"
+                IsEnabled="{Binding IsAuthenticated}"
+                Margin="0,40,0,0" />
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator
+                IsRunning="{Binding IsLoading}"
+                IsVisible="{Binding IsLoading}"
+                Margin="0,20,0,0" />
 
         </VerticalStackLayout>
     </ScrollView>
- 
+
 </ContentPage>

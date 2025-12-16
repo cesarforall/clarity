@@ -18,6 +18,7 @@ public class SyncServiceTests : IDisposable
     private readonly ClarityDbContext _context;
     private readonly IEventStore _eventStore;
     private readonly Mock<IProjectionService> _mockProjectionService;
+    private readonly Mock<IAuthService> _mockAuthService;
     private readonly Mock<HttpMessageHandler> _mockHttpHandler;
     private readonly HttpClient _httpClient;
     private readonly EventSerializer _serializer;
@@ -36,6 +37,9 @@ public class SyncServiceTests : IDisposable
         _eventStore = new EventStore(repository, _context, _serializer);
 
         _mockProjectionService = new Mock<IProjectionService>();
+        _mockAuthService = new Mock<IAuthService>();
+        _mockAuthService.Setup(x => x.IsAuthenticatedAsync()).ReturnsAsync(true);
+
         _mockHttpHandler = new Mock<HttpMessageHandler>();
         _httpClient = new HttpClient(_mockHttpHandler.Object)
         {
@@ -67,7 +71,7 @@ public class SyncServiceTests : IDisposable
 
         SetupHttpResponse(HttpStatusCode.OK, successResponse);
 
-        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object);
+        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object, _mockAuthService.Object);
 
         // Act
         var result = await syncService.SyncAsync();
@@ -105,7 +109,7 @@ public class SyncServiceTests : IDisposable
 
         SetupHttpResponse(HttpStatusCode.OK, failureResponse);
 
-        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object);
+        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object, _mockAuthService.Object);
 
         // Act
         var result = await syncService.SyncAsync();
@@ -140,7 +144,7 @@ public class SyncServiceTests : IDisposable
 
         SetupHttpResponse(HttpStatusCode.OK, failureResponse);
 
-        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object);
+        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object, _mockAuthService.Object);
 
         // Act - First attempt
         var beforeFirstAttempt = DateTime.UtcNow;
@@ -199,7 +203,7 @@ public class SyncServiceTests : IDisposable
 
         SetupHttpResponse(HttpStatusCode.OK, failureResponse);
 
-        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object);
+        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object, _mockAuthService.Object);
 
         // Act
         await syncService.SyncAsync();
@@ -229,7 +233,7 @@ public class SyncServiceTests : IDisposable
                 ItExpr.IsAny<CancellationToken>())
             .ThrowsAsync(new HttpRequestException("Network error"));
 
-        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object);
+        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object, _mockAuthService.Object);
 
         // Act
         var result = await syncService.SyncAsync();
@@ -283,7 +287,7 @@ public class SyncServiceTests : IDisposable
                 };
             });
 
-        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object);
+        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object, _mockAuthService.Object);
 
         // Act
         await syncService.SyncAsync();
@@ -322,7 +326,7 @@ public class SyncServiceTests : IDisposable
 
         SetupHttpResponse(HttpStatusCode.OK, successResponse);
 
-        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object);
+        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object, _mockAuthService.Object);
 
         // Act
         var result = await syncService.ForceSyncAsync();
@@ -354,7 +358,7 @@ public class SyncServiceTests : IDisposable
         _context.SyncStates.Add(syncState);
         await _context.SaveChangesAsync();
 
-        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object);
+        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object, _mockAuthService.Object);
 
         // Act
         var status = await syncService.GetSyncStatusAsync();
@@ -388,7 +392,7 @@ public class SyncServiceTests : IDisposable
         saved2.SyncedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
 
-        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object);
+        var syncService = new SyncService(_eventStore, _context, _httpClient, _mockProjectionService.Object, _mockAuthService.Object);
 
         // Act
         var count = await syncService.GetPendingEventsCountAsync();

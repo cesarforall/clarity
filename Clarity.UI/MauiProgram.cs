@@ -4,6 +4,7 @@ using Clarity.Core.Models;
 using Clarity.Core.Services;
 using Clarity.UI.Services;
 using Clarity.UI.ViewModels;
+using Clarity.UI.Views;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using System.Reflection;
@@ -57,8 +58,8 @@ public static class MauiProgram
 		);
 
 		// Register Pages and ViewModels
-		builder.Services.AddTransient<MainPage>();
-		builder.Services.AddTransient<MainViewModel>();
+		builder.Services.AddTransient<TimerPage>();
+		builder.Services.AddTransient<TimerViewModel>();
 
 		// Initialize database and seed data
 		var app = builder.Build();
@@ -108,10 +109,10 @@ public static class MauiProgram
 
 	private static string GetEnvironment()
 	{
-#if DEBUG
-		return "Development";
-#else
-		return "Production";
-#endif
+		#if DEBUG
+			return "Development";
+		#else
+			return "Production";
+		#endif
 	}
 }
