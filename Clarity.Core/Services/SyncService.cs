@@ -12,6 +12,7 @@ public class SyncService : ISyncService
     private readonly ClarityDbContext _context;
     private readonly HttpClient _httpClient;
     private readonly IProjectionService _projectionService;
+    private readonly IAuthService _authService;
 
     private const int BatchSize = 50;
     private const int MaxRetryAttempts = 5;
@@ -28,16 +29,49 @@ public class SyncService : ISyncService
         IEventStore eventStore,
         ClarityDbContext context,
         HttpClient httpClient,
-        IProjectionService projectionService)
+        IProjectionService projectionService,
+        IAuthService authService)
     {
         _eventStore = eventStore;
         _context = context;
         _httpClient = httpClient;
         _projectionService = projectionService;
+        _authService = authService;
+    }
+
+    public async Task<bool> CanSyncAsync()
+    {
+        // Check if user is authenticated
+        var isAuthenticated = await _authService.IsAuthenticatedAsync();
+        if (!isAuthenticated)
+        {
+            return false;
+        }
+
+        // Check network connectivity (basic check via HttpClient)
+        try
+        {
+            // A simple connectivity check - could be improved with Connectivity plugin
+            return _httpClient.BaseAddress != null;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public async Task<SyncResult> SyncAsync()
     {
+        // Check if sync is possible
+        if (!await CanSyncAsync())
+        {
+            return new SyncResult
+            {
+                Success = false,
+                ErrorMessage = "Authentication required. Please login to sync your data."
+            };
+        }
+
         var result = new SyncResult { Success = true };
 
         try
@@ -113,13 +147,16 @@ public class SyncService : ISyncService
             .Where(e => e.SyncedAt == null)
             .CountAsync();
 
+        var isAuthenticated = await _authService.IsAuthenticatedAsync();
+
         return new SyncStatus
         {
             LastSyncTimestamp = syncState.LastSyncTimestamp,
             LastServerTimestamp = syncState.LastServerTimestamp,
             PendingEventsCount = pendingCount,
             FailedEventsCount = syncState.FailedEventsCount,
-            LastSyncStatus = syncState.LastSyncStatus
+            LastSyncStatus = syncState.LastSyncStatus,
+            IsAuthRequired = !isAuthenticated && pendingCount > 0
         };
     }
 

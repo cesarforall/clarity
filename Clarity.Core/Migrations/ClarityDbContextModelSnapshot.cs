@@ -110,6 +110,9 @@ namespace Clarity.Core.Migrations
                     b.Property<int>("FailedEventsCount")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsAuthRequired")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime?>("LastServerTimestamp")
                         .HasColumnType("TEXT");
 

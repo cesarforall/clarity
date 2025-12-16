@@ -7,4 +7,5 @@ public class SyncStatus
     public int PendingEventsCount { get; set; }
     public int FailedEventsCount { get; set; }
     public string LastSyncStatus { get; set; } = "none"; // success, partial, failed, none
+    public bool IsAuthRequired { get; set; }
 }

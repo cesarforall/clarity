@@ -5,7 +5,13 @@ namespace Clarity.Core.Interfaces;
 public interface ISyncService
 {
     /// <summary>
-    /// Performs automatic synchronization of local events to server
+    /// Checks if synchronization is possible (requires authentication and connectivity)
+    /// </summary>
+    Task<bool> CanSyncAsync();
+
+    /// <summary>
+    /// Performs automatic synchronization of local events to server.
+    /// Returns early with error if CanSyncAsync returns false.
     /// </summary>
     Task<SyncResult> SyncAsync();
 
@@ -15,7 +21,8 @@ public interface ISyncService
     Task<SyncStatus> GetSyncStatusAsync();
 
     /// <summary>
-    /// Forces immediate synchronization regardless of network conditions
+    /// Forces immediate synchronization regardless of network conditions.
+    /// Still requires authentication.
     /// </summary>
     Task<SyncResult> ForceSyncAsync();
 

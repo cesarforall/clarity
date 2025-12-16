@@ -11,7 +11,7 @@ public class AuthGuardTests
         public bool IsAuthenticated { get; set; }
         public string? Token { get; set; }
 
-        public Task<bool> LoginAsync() => Task.FromResult(true);
+        public Task<LoginResult> LoginAsync() => Task.FromResult(LoginResult.Successful("mock-token"));
         public Task LogoutAsync() => Task.CompletedTask;
         public Task<string?> GetTokenAsync() => Task.FromResult(Token);
         public Task<bool> IsAuthenticatedAsync() => Task.FromResult(IsAuthenticated);
