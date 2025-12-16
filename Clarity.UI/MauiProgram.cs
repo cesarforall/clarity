@@ -57,6 +57,9 @@ public static class MauiProgram
 			getTokenAsync: async () => await SecureStorage.GetAsync("jwt_token")
 		);
 
+		// Register Shell
+		builder.Services.AddSingleton<AppShell>();
+
 		// Register Pages and ViewModels
 		builder.Services.AddTransient<TimerPage>();
 		builder.Services.AddTransient<TimerViewModel>();

@@ -3,12 +3,18 @@
     x:Class="Clarity.UI.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Clarity.UI"
-    Shell.FlyoutBehavior="Disabled">
+    xmlns:views="clr-namespace:Clarity.UI.Views">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+        <ShellContent
+            Title="Principal"
+            ContentTemplate="{DataTemplate views:TimerPage}"
+            Route="timer" />
+
+        <ShellContent
+            Title="Ajustes"
+            ContentTemplate="{DataTemplate views:SettingsPage}"
+            Route="settings" />
+    </TabBar>
 
 </Shell>
