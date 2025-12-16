@@ -49,6 +49,17 @@ Ejemplos:
 
 Reglas:
 - Commits atómicos (un cambio lógico por commit)
+- Solo con mensaje
 - Descripción en inglés, imperativo, minúscula
 - Sin punto final
 - Máximo 72 caracteres
+
+## Desarrollo con Claude Code
+
+NO ejecutar builds automáticamente. Avisar al finalizar cambios para build manual.
+
+NO generar tests automáticamente. Avisar al finalizar para que sean escritos manualmente.
+
+NO hacer commits automáticamente. Dar mensaje del commit.
+
+Enfocarse solo en implementación de funcionalidad solicitada.
