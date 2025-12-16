@@ -60,6 +60,8 @@ public static class MauiProgram
 		// Register Pages and ViewModels
 		builder.Services.AddTransient<TimerPage>();
 		builder.Services.AddTransient<TimerViewModel>();
+		builder.Services.AddTransient<SettingsPage>();
+		builder.Services.AddTransient<SettingsViewModel>();
 
 		// Initialize database and seed data
 		var app = builder.Build();

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Clarity.UI.ViewModels"
+             x:Class="Clarity.UI.Views.SettingsPage"
+             x:DataType="viewmodels:SettingsViewModel"
+             Title="Settings">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="30">
+
+            <!-- Account Section -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Account" FontSize="20" FontAttributes="Bold" />
+                <Label Text="{Binding UserEmail}" IsVisible="{Binding IsAuthenticated}" />
+                <Label Text="Not authenticated" IsVisible="{Binding IsAuthenticated, Converter={StaticResource InvertedBoolConverter}}" />
+                <Button Text="Sign In"
+                        Command="{Binding LoginCommand}"
+                        IsVisible="{Binding IsAuthenticated, Converter={StaticResource InvertedBoolConverter}}" />
+                <Button Text="Sign Out"
+                        Command="{Binding LogoutCommand}"
+                        IsVisible="{Binding IsAuthenticated}" />
+            </VerticalStackLayout>
+
+            <!-- Sync Section -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Synchronization" FontSize="20" FontAttributes="Bold" />
+                <Label Text="{Binding SyncStatus}" />
+                <Label Text="{Binding LastSyncTime}" />
+                <Label Text="{Binding PendingEventsCount, StringFormat='{0} pending events'}" />
+                <Button Text="Sync Now" Command="{Binding SyncNowCommand}" />
+            </VerticalStackLayout>
+
+            <!-- Pomodoro Section -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Pomodoro Configuration" FontSize="20" FontAttributes="Bold" />
+                <HorizontalStackLayout Spacing="10">
+                    <Label Text="Work duration (min):" VerticalOptions="Center" />
+                    <Entry Text="{Binding WorkDuration}" Keyboard="Numeric" WidthRequest="100" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="10">
+                    <Label Text="Short break (min):" VerticalOptions="Center" />
+                    <Entry Text="{Binding ShortBreak}" Keyboard="Numeric" WidthRequest="100" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="10">
+                    <Label Text="Long break (min):" VerticalOptions="Center" />
+                    <Entry Text="{Binding LongBreak}" Keyboard="Numeric" WidthRequest="100" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="10">
+                    <Label Text="Sessions until long break:" VerticalOptions="Center" />
+                    <Entry Text="{Binding SessionsUntilLong}" Keyboard="Numeric" WidthRequest="100" />
+                </HorizontalStackLayout>
+                <Button Text="Save Configuration" Command="{Binding SavePomodoroConfigCommand}" />
+            </VerticalStackLayout>
+
+            <!-- Projects Section -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Projects" FontSize="20" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding Projects}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <HorizontalStackLayout Spacing="10" Padding="5">
+                                <Label Text="{Binding Name}" VerticalOptions="Center" HorizontalOptions="StartAndExpand" />
+                                <Button Text="Edit"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:SettingsViewModel}}, Path=EditProjectCommand}"
+                                        CommandParameter="{Binding}" />
+                                <Button Text="Delete"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:SettingsViewModel}}, Path=DeleteProjectCommand}"
+                                        CommandParameter="{Binding}" />
+                            </HorizontalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+                <Button Text="+ New Project" Command="{Binding AddProjectCommand}" />
+            </VerticalStackLayout>
+
+            <!-- Tags Section -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Tags" FontSize="20" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding Tags}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <HorizontalStackLayout Spacing="10" Padding="5">
+                                <BoxView Color="{Binding Color}" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                                <Label Text="{Binding Name}" VerticalOptions="Center" HorizontalOptions="StartAndExpand" />
+                                <Button Text="Edit"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:SettingsViewModel}}, Path=EditTagCommand}"
+                                        CommandParameter="{Binding}" />
+                                <Button Text="Delete"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:SettingsViewModel}}, Path=DeleteTagCommand}"
+                                        CommandParameter="{Binding}" />
+                            </HorizontalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+                <Button Text="+ New Tag" Command="{Binding AddTagCommand}" />
+            </VerticalStackLayout>
+
+            <!-- Data Section -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Data" FontSize="20" FontAttributes="Bold" />
+                <Button Text="Export Data" Command="{Binding ExportDataCommand}" />
+                <Button Text="Delete Account" Command="{Binding DeleteAccountCommand}" TextColor="Red" />
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
