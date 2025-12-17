@@ -234,7 +234,7 @@ public partial class TimerViewModel : ObservableObject
                     TaskId = t.TaskId,
                     Description = t.Description ?? $"Task {t.TaskId.Substring(0, 8)}",
                     Duration = t.TotalDuration,
-                    ProjectName = t.ProjectId,
+                    ProjectName = t.ProjectName,
                     LastModified = t.LastModified
                 })
                 .ToList();

@@ -86,6 +86,11 @@ public class ProjectionService : IProjectionService
         var taskView = await GetOrCreateTaskViewAsync(payload.TaskId);
         taskView.Status = Models.TaskStatus.InProgress;
         taskView.ProjectId = payload.ProjectId;
+
+        // Get and set project name
+        var project = await _context.Projects.FindAsync(payload.ProjectId);
+        taskView.ProjectName = project?.Name ?? string.Empty;
+
         taskView.LastModified = @event.Timestamp;
     }
 
@@ -106,6 +111,11 @@ public class ProjectionService : IProjectionService
 
         var taskView = await GetOrCreateTaskViewAsync(payload.TaskId);
         taskView.ProjectId = payload.ProjectId;
+
+        // Get and set project name
+        var project = await _context.Projects.FindAsync(payload.ProjectId);
+        taskView.ProjectName = project?.Name ?? string.Empty;
+
         taskView.TagIds = payload.TagIds;
         taskView.LastModified = @event.Timestamp;
 
@@ -131,6 +141,11 @@ public class ProjectionService : IProjectionService
 
         var taskView = await GetOrCreateTaskViewAsync(payload.TaskId);
         taskView.ProjectId = payload.NewProjectId;
+
+        // Get and set project name
+        var project = await _context.Projects.FindAsync(payload.NewProjectId);
+        taskView.ProjectName = project?.Name ?? string.Empty;
+
         taskView.TagIds = payload.NewTagIds;
         taskView.LastModified = @event.Timestamp;
 
